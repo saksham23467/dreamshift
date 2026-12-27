@@ -187,6 +187,22 @@ test('picks: full-width digits and commas, as a Japanese or Chinese keyboard typ
   assert.deepEqual(ch.routeReply([ask], '２').body, { text: 'B', askId: 'a' });
 });
 
+test('a done card goes out once the orchestrator lets it open, and not when it says the work is not done', async () => {
+  sent.length = 0;
+  const done = (summary: string) => store.addEvent(task.id, { kind: 'done', summary, links: [], deciding: true } as never);
+  const shipped = done('Shipped.');
+  await settle();
+  assert.equal(sent.length, 0, 'still deciding');
+  store.patchEvent(task.id, shipped.id, { deciding: false });
+  await settle();
+  assert.equal(sent.length, 1);
+  const early = done('Almost.');
+  store.patchEvent(task.id, early.id, { closed: 'Not done yet.' });
+  store.patchEvent(task.id, early.id, { deciding: false });
+  await settle();
+  assert.equal(sent.length, 1, 'a card the orchestrator turned back never goes out');
+});
+
 test('outgoingMd: a card goes out in the language it is given', () => {
   const ev = { id: 'm', at: 1, kind: 'ask', question: 'Welche?', options: [{ label: 'A' }, { label: 'B' }], links: [], commands: [], multi: true } as never;
   assert.match(ch.outgoingMd(ev, false, 'de')!.text, /Antworte mit einer oder mehreren Zahlen/);
