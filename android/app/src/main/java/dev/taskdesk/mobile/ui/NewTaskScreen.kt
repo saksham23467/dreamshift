@@ -97,7 +97,7 @@ fun NewTaskScreen(
      *  starts with the Automatic folder, the default place and the default model (web NewSession `developer`). */
     developer: Boolean = true,
     /** Back without Start, with the text and files the box holds then (a waiting draft it took waits again with them). */
-    onBack: (text: String, files: List<android.net.Uri>) -> Unit,
+    onBack: (text: String, files: List<android.net.Uri>, folder: String?, place: String?) -> Unit,
     onDictate: (ByteArray, (String) -> Unit) -> Unit,
     onStart: (NewTask) -> Unit,
     /** A voice task that went out after a retry here: open it. */
@@ -155,8 +155,8 @@ fun NewTaskScreen(
         onDictate(wav) { t -> done(); if (t.isNotBlank()) prompt = if (prompt.isBlank()) t else prompt.trimEnd() + " " + t }
     }
     // "auto": Dreamshift picks the folder from the task, or makes a new one. The default for every new task.
-    var cwd by rememberSaveable { mutableStateOf(NewTask.AUTO) }
-    var place by rememberSaveable { mutableStateOf<String?>(null) }
+    var cwd by rememberSaveable { mutableStateOf(shared?.folder ?: NewTask.AUTO) }
+    var place by rememberSaveable { mutableStateOf(shared?.place) }
     // Developer off: what is sent, whatever was picked before the switch went off.
     val sendCwd = if (developer) cwd else NewTask.AUTO
     val sendModel = if (developer) model else ""
@@ -164,8 +164,10 @@ fun NewTaskScreen(
     // Incognito: the agent runs in an empty box and knows nothing of the person. No folder, no place.
     var incognito by rememberSaveable { mutableStateOf(false) }
     val isIncognito = incognito && incognitoOn
-    LaunchedEffect(places) { if (place == null) place = (places.firstOrNull { it.default } ?: places.firstOrNull())?.id }
-    val leave = { onBack(prompt, files) }
+    // A draft's place while it still exists (web NewSession); else the default place.
+    LaunchedEffect(places) { if (place == null || (places.isNotEmpty() && places.none { it.id == place })) place = (places.firstOrNull { it.default } ?: places.firstOrNull())?.id }
+    // Back keeps the folder and computer picked here with the draft (iPhone WaitingDraft.back); incognito keeps none.
+    val leave = { onBack(prompt, files, cwd.takeIf { !isIncognito && it != NewTask.AUTO }, place.takeIf { !isIncognito }) }
     androidx.activity.compose.BackHandler { leave() }
     var hire by rememberSaveable { mutableStateOf(false) }
     if (hire && hireApi != null) HireBot(hireApi, bots, prompt, { hire = false }) { hire = false; onOpenTask(it) }

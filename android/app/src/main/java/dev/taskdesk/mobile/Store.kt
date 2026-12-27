@@ -440,8 +440,9 @@ class Store(app: Application) : AndroidViewModel(app) {
     ) {
         val groupBy get() = if (board) boardGrouping else listGrouping
     }
-    /** `why` and `projectId`: a new task that did not start (`waitingDrafts`), with its error and project. */
-    data class Shared(val text: String, val uris: List<Uri>, val why: String? = null, val projectId: String? = null)
+    /** `why`, `projectId`, `folder` and `place`: a new task that did not start (`waitingDrafts`), with its error, project,
+     *  folder and place, as the web's draft keeps them (web/newdraft.ts). */
+    data class Shared(val text: String, val uris: List<Uri>, val why: String? = null, val projectId: String? = null, val folder: String? = null, val place: String? = null)
     /** `task`: the report is about it; `offer`: an offered report (an offer card's "See it first"). */
     data class BugAsk(val task: String?, val offer: String?, val at: Long = System.currentTimeMillis())
     /** `shot`: the JPEG taken before the sheet opened; `summary`: the offered report's error. */
@@ -2447,10 +2448,10 @@ class Store(app: Application) : AndroidViewModel(app) {
 
     /** New task closed without Start (Back): the waiting draft it took waits again, first in the list, with the text and
      *  files the box holds now (iPhone WaitingDraft.back, #3123). A cleared box drops it. The same text keeps its task id
-     *  through `keptIds` (#984). */
-    fun closeNewTask(text: String, files: List<Uri>) {
+     *  through `keptIds` (#984). The folder and computer picked then stay with it. */
+    fun closeNewTask(text: String, files: List<Uri>, folder: String?, place: String?) {
         val t = took
-        if (t != null && shared.value === t) NewTaskRules.back(t, text, files)?.let { waitingDrafts.value = listOf(it) + waitingDrafts.value }
+        if (t != null && shared.value === t) NewTaskRules.back(t, text, files, folder, place)?.let { waitingDrafts.value = listOf(it) + waitingDrafts.value }
         took = null
         shared.value = null
     }
@@ -2613,7 +2614,7 @@ class Store(app: Application) : AndroidViewModel(app) {
                 if (openTask.value == id) open(null)
                 if (files.isEmpty()) keptIds[text] = id
                 val why = tr("The chat did not start: {error}", "error" to (e.message ?: tr("no answer.")))
-                waitingDrafts.value = waitingDrafts.value + Shared(prompt, files, why, project)
+                waitingDrafts.value = waitingDrafts.value + Shared(prompt, files, why, project, cwd.takeIf { !incognito }, place.takeIf { !incognito })
                 notStarted.value = NotStarted(why)
             }
         }

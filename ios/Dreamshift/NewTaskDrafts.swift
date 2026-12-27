@@ -8,6 +8,9 @@ struct WaitingDraft: Equatable {
     var id: String
     var projectId: String?
     var error: String?
+    /// The folder and the place (computer) picked for it, as the web's draft keeps them; nil: the defaults.
+    var folder: String? = nil
+    var place: String? = nil
 
     /// What an empty New task opens with: the first draft of that project (any draft without one), taken off the list.
     static func take(_ list: inout [WaitingDraft], project: String?) -> WaitingDraft? {
@@ -16,11 +19,11 @@ struct WaitingDraft: Equatable {
     }
 
     /// New task closed without Start (Cancel, a swipe down) after it took this draft: what waits again, first in the
-    /// list, with the text the box holds now (#3123). A cleared box drops it. Changed text gets `newId`: the old id is
-    /// the old text's, and the same id with another text would be a different request (#984).
-    func back(text: String, newId: String) -> WaitingDraft? {
+    /// list, with the text, folder and place New task holds now (#3123). A cleared box drops it. Changed text gets
+    /// `newId`: the old id is the old text's, and the same id with another text would be a different request (#984).
+    func back(text: String, folder: String?, place: String?, newId: String) -> WaitingDraft? {
         let t = text.trimmingCharacters(in: .whitespacesAndNewlines)
         if t.isEmpty { return nil }
-        return WaitingDraft(text: t, id: t == self.text ? id : newId, projectId: projectId, error: error)
+        return WaitingDraft(text: t, id: t == self.text ? id : newId, projectId: projectId, error: error, folder: folder, place: place)
     }
 }

@@ -16,10 +16,11 @@ object NewTaskRules {
     }
 
     /** New task closed without Start after it took this waiting draft: what waits again (iPhone WaitingDraft.back,
-     *  #3123), with the text and files the box holds then, its error and project kept. A cleared box drops it. */
-    fun back(took: Store.Shared, text: String, files: List<android.net.Uri>): Store.Shared? {
+     *  #3123), with the text, files, folder and computer the box holds then, its error and project kept. A cleared box
+     *  drops it. */
+    fun back(took: Store.Shared, text: String, files: List<android.net.Uri>, folder: String?, place: String?): Store.Shared? {
         val t = text.trim()
-        return if (t.isEmpty() && files.isEmpty()) null else took.copy(text = t, uris = files)
+        return if (t.isEmpty() && files.isEmpty()) null else took.copy(text = t, uris = files, folder = folder, place = place)
     }
 
     private val IMAGE_REF = Regex("""\[image[ \u00A0]#\d+]""", RegexOption.IGNORE_CASE)
