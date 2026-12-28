@@ -34,6 +34,7 @@ object ChatPage {
         return "/api/tasks/$id/events" + if (q.isEmpty()) "" else "?" + q.joinToString("&")
     }
 
+    // COMPAT-UNTIL 2027-07-09: servers before chat pages (a plain list)
     /** A page (`{events, older, from}`) or the whole chat as a plain list (no `limit`, or a server from before pages). */
     fun decode(text: String): Decoded =
         if (text.firstOrNull() == '{') json.decodeFromString(Page.serializer(), text).let { Decoded(it.events.map(ItemFields::fill), it.older, it.from) }

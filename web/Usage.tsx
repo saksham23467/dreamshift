@@ -14,6 +14,7 @@ import { I } from "./icons.tsx";
 import { t, uiLocale, useT } from "./i18n.ts";
 import { loc, money } from "./aicost.ts";
 import { agoText } from "./ago.ts";
+import { plansPending, plansWaiting } from "./usageplans.ts";
 
 const pct = (x: number) => `${Math.round(x * 100)} %`;
 const ago = (at: number) => agoText(at, Date.now());
@@ -325,12 +326,12 @@ export function UsagePage({ onOpenTask, onLimits }: { onOpenTask?: (id: string) 
         if (!live) return;
         setS(first);
         setLoading(false);
-        if (first.plansPending) {
+        if (plansPending(first)) {
           awaitingPlans = true;
           const complete = await api.usage(month ?? days, true);
           if (!live) return;
           setS(complete);
-          if (complete.plansPending) setError(t("Subscription costs are still unavailable."));
+          if (plansPending(complete)) setError(t("Subscription costs are still unavailable."));
         }
       } catch {
         if (live) setError(awaitingPlans ? t("Subscription costs are still unavailable.") : t("Could not load the usage."));
@@ -361,10 +362,9 @@ export function UsagePage({ onOpenTask, onLimits }: { onOpenTask?: (id: string) 
     return () => window.removeEventListener("keydown", on);
   }, [month, thisMonth]);
   const notes = s ? planNotes(s) : [];
-  // The vendors whose plans are still being read: in Actual cost their subscriptions are missing, so their rows, the
-  // totals and everything split by what was paid show as loading until they are in (List price needs no plans).
-  // Older servers only flag the whole lookup. Hide subscription amounts without guessing which providers exist.
-  const waiting = new Set<UsageVendor>(actual ? s?.plansLoading ?? (s?.plansPending ? ["claude", "openai", "google"] : []) : []);
+  // The vendors whose plans are still being read (usageplans.ts): in Actual cost their rows, the totals and everything
+  // split by what was paid show as loading until they are in.
+  const waiting = plansWaiting(s, actual);
   const provisional = waiting.size > 0;
   // They could not be read in time (the error line says so, with Retry): unknown, not loading any more.
   const stalled = provisional && !!error;
@@ -377,6 +377,7 @@ export function UsagePage({ onOpenTask, onLimits }: { onOpenTask?: (id: string) 
   const workTip = !s?.actual || !actual
     ? tr("Plans count at API prices here, so each day shows how much was done; pay per use counts as paid.")
     : tr("Subscription fees are allocated by recorded usage. Fees without matching usage appear as unassigned.");
+  // COMPAT-UNTIL 2027-07-09: servers before byPerson/tokensByPerson (the old rows)
   // Servers before the per-person days (tokensByPerson) send none: then the old rows.
   const whoWhen = people.length > 0 && !!split?.perDay.some((d) => d.tokensByPerson);
   const read = s ? [...new Set(s.fees.map((f) => f.vendor ?? "claude"))].map((v) => (s.plans[v]?.fetched ? tr("{source} (read {ago})", { source: s.plans[v].source, ago: ago(s.plans[v].fetched!) }) : s.plans[v]?.source ?? "")).filter(Boolean).join(", ") : "";
