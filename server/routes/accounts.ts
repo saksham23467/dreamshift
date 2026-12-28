@@ -71,6 +71,7 @@ import { forwardedHost } from '../identity.ts';
 import { recordSignIn } from '../authevents.ts';
 import { exchangeOpenRouterCode, openRouterLogin, takeOpenRouterLogin } from '../openrouterlogin.ts';
 import { signinReturnOrigin, startLink } from '../signinreturn.ts';
+import { isThisMachine } from '../../kit/lib/localaddr.mjs';
 
 const mp = () => isServer() && isMultiplayer();
 /** True only when the browser is on the same computer as this local (non-server-mode) service, with no proxy hops. */
@@ -82,7 +83,7 @@ const isLocalDirect = (req: http.IncomingMessage): boolean => {
     !req.headers['x-forwarded-for'] &&
     !req.headers['x-forwarded-host'] &&
     !req.headers['forwarded'] &&
-    (addr === '127.0.0.1' || addr === '::1' || addr === '::ffff:127.0.0.1') &&
+    isThisMachine(addr) &&
     /^(localhost|127\.0\.0\.1)(:\d+)?$/i.test(host)
   );
 };

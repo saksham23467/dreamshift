@@ -19,7 +19,8 @@ const { catalogPage, catalogRows, topRows } = await import('./connectorcatalog.t
 const { ConnectorIndex } = await import('./connectorindex.ts');
 const { GithubList, githubEntry } = await import('./connectorgithub.ts');
 const { LOW_USAGE_REACH, PopularityData, lowUsage, oneReachPerDomain, popularityOf, rankOf, reachScore, readRanks, trustedDomain, usageScore } = await import('./connectorpopularity.ts');
-const { fetchIcon, iconHash, iconPath, privateAddress, resetIcons, serveIcon } = await import('./connectoricons.ts');
+const { fetchIcon, iconHash, iconPath, resetIcons, serveIcon } = await import('./connectoricons.ts');
+const { blockedAddress: privateAddress } = await import('./netaddr.ts');
 
 const kit: KitEntry[] = [
   // A setup that replaces the registry's same server (same address): the registry entry is left out.

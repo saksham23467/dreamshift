@@ -151,6 +151,7 @@ import { endOpStrays } from './onepass.ts';
 import { stopConnectors } from './mcpproxy.ts';
 import { idempotent, IDEMPOTENCY_HEADER, tapBody } from './idempotency.ts';
 import { claimSocketPath, probeSocket, socketFileState, socketIdOf, statOrNull, type SocketId } from './unixsocket.ts';
+import { isThisMachine } from '../kit/lib/localaddr.mjs';
 
 // Many calls start work in the background (`void send(…)`, `void summarize(…)`). One that rejects must not end the
 // service with every running task in it: log it and go on (Node's default for an unhandled rejection is to exit).
@@ -214,7 +215,7 @@ function ctxOf(req: http.IncomingMessage, opts: { allowLocal?: boolean } = {}): 
   return resolveCtx(req, opts);
 }
 
-const isLoopback = (req: http.IncomingMessage) => ['127.0.0.1', '::1', '::ffff:127.0.0.1'].includes(req.socket.remoteAddress ?? '');
+const isLoopback = (req: http.IncomingMessage) => isThisMachine(req.socket.remoteAddress ?? '');
 
 const MIME: Record<string, string> = {
   '.html': 'text/html; charset=utf-8',

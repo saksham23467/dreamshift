@@ -3,7 +3,8 @@ import assert from 'node:assert/strict';
 import type { IncomingMessage, ServerResponse } from 'node:http';
 import { EventEmitter } from 'node:events';
 import os from 'node:os';
-import { blocked, checkPath, fetchable, fetchImage, imageLinks, imagePath, proxyLoad, serveMailImage } from './mailimg.ts';
+import { checkPath, fetchable, fetchImage, imageLinks, imagePath, proxyLoad, serveMailImage } from './mailimg.ts';
+import { blockedAddress as blocked } from './netaddr.ts';
 import { proxyCss } from '../web/mailview.ts';
 
 test('imageLinks: every remote image of a mail, as the DOM reads it, signed for that person only', () => {

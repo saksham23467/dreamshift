@@ -6,7 +6,8 @@ import dns from 'node:dns/promises';
 import http from 'node:http';
 import https from 'node:https';
 import net from 'node:net';
-import { blocked, safeLookup } from '../mailimg.ts';
+import { safeLookup } from '../mailimg.ts';
+import { blockedAddress as blocked } from '../netaddr.ts';
 import { readKeyFor } from '../providers.ts';
 import { isMultiplayer } from '../people.ts';
 import { internalAddress } from '../netaddr.ts';
@@ -134,7 +135,7 @@ export function cloudRequest(c: Cloud, key: string | null, wav: Buffer, language
 export async function checkCustomHost(url: string, shared = isMultiplayer(), lookup = (h: string) => dns.lookup(h, { all: true })): Promise<void> {
   if (!shared) return;
   const host = new URL(url).hostname.replace(/^\[|\]$/g, '');
-  // An address written as such gets no lookup at connection time (pinnedFetch): the stricter rule of mailimg.ts here.
+  // An address written as such gets no lookup at connection time (pinnedFetch): the stricter rule of mail images (netaddr.ts blockedAddress) here.
   if (net.isIP(host) && blocked(host)) throw new Error('Custom endpoint: on a shared server it must be a public address.');
   const all = await lookup(host).catch(() => []);
   if (!all.length) throw new Error(`Custom endpoint: ${host} was not found.`);
