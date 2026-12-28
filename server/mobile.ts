@@ -31,7 +31,8 @@ import { isServer } from './mode.ts';
 import { RESTART_HEADER, restartHeader } from './serverupdate.ts';
 import { meshConfig } from './mesh.ts';
 import { SHARE_PREFIX, servePhoneShare } from './meshshare.ts';
-import { failed, jsonCached, jsonListBy, jsonVersioned, listDelta, readBody, requestUrl } from './routes/router.ts';
+import { failed, json, jsonCached, jsonListBy, jsonVersioned, listDelta, readBody, requestUrl } from './routes/router.ts';
+import { isThisMachine } from '../kit/lib/localaddr.mjs';
 import { toWire } from './publictask.ts';
 import { closeStreamsFor, openStream, recheckStreams } from './mobilestream.ts';
 import { idempotent, IDEMPOTENT_SERVER_HEADER, tapBody } from './idempotency.ts';
@@ -303,15 +304,7 @@ export function pairReply(ctx: Ctx, opts: { server: boolean; mesh: boolean }): {
 }
 
 /** Only the network's node on this machine may talk to the listener (it binds 127.0.0.1 only anyway). */
-function fromLoopback(req: http.IncomingMessage): boolean {
-  const a = (req.socket.remoteAddress ?? '').replace(/^::ffff:/, '');
-  return a === '127.0.0.1' || a === '::1';
-}
-
-function json(res: http.ServerResponse, status: number, body: unknown) {
-  res.writeHead(status, { 'content-type': 'application/json' });
-  res.end(toWire(body));
-}
+const fromLoopback = (req: http.IncomingMessage): boolean => isThisMachine(req.socket.remoteAddress ?? '');
 
 /** Chat events for the phone: tool calls without their (large) input and output. Each keeps the item model (act,
  *  label, icon, source; web/toolitem.ts) and, for the opened step, its arguments as short `kv` lines ({k, v, d, label}: nested values indented, a step list's steps as labels), its command
