@@ -25,7 +25,7 @@ import { linearKeyFor } from '../linear.ts';
 import { getPerson, isMultiplayer } from '../people.ts';
 import { tidyLater } from '../issuetidy.ts';
 import { getSettings } from '../settings.ts';
-import { clip } from '../../web/imagerefs.ts';
+import { clip } from '../../shared/text/clip.ts';
 
 /** A person's agentTodos setting is off ('me': the single person of this install). */
 const agentTodosOff = (id: string) => {

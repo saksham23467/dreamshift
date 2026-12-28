@@ -17,7 +17,7 @@ import { isMultiplayer, listPeople, type Person } from './people.ts';
 import { dueZone, personZone } from './cronzone.ts';
 import { cleanDue, cleanGroupName, nextColor, pastFires, type Zone } from '../web/todos.ts';
 import { blockState, byIdOf, cleanLabel, groupKeyFor, isGroupKey, ISSUE_STATUSES, makesLoop, type IssueStatus } from '../web/issues.ts';
-import { clip } from '../web/imagerefs.ts';
+import { clip } from '../shared/text/clip.ts';
 
 export type { IssueStatus } from '../web/issues.ts';
 /** Who does it: a person's id ('me' on a single-person install), 'agent', or nobody. */

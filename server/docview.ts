@@ -20,7 +20,7 @@ import path from 'node:path';
 import { csvText } from '../web/csvtext.ts';
 import { child, find, findAll, isOn, kids, parseXml, rels, Zip, type XmlNode } from './officezip.ts';
 import { chartSvg, readChart } from './pptxchart.ts';
-import { clip } from '../web/imagerefs.ts';
+import { clip } from '../shared/text/clip.ts';
 
 export const LIB_SEGMENT = '_dreamshift/';
 

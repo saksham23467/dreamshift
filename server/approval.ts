@@ -15,7 +15,7 @@
 // taps it.
 import { createRequire } from 'node:module';
 import type { ChatEvent } from './store.ts';
-import { clip } from '../web/imagerefs.ts';
+import { clip } from '../shared/text/clip.ts';
 
 export type Approval = {
   /** The approval page (https), opened in-app on the person's device. */
