@@ -16,7 +16,6 @@
 // the output). A command while the Mac is away waits on its card and runs when the Mac comes back.
 import { type ComputerPlatform, cleanLabel, computerLabel, computerName, normPlatform } from '../web/device.ts';
 import fs from 'node:fs';
-import os from 'node:os';
 import path from 'node:path';
 import { execFile } from 'node:child_process';
 import { randomUUID } from 'node:crypto';
@@ -45,6 +44,7 @@ import { clip, clipEnd } from '../web/imagerefs.ts';
 import { noteDevice, seenDevices } from './devices.ts';
 import { type ComputerFeed, type UpdateAnswer, answerOf, cleanFeed, shownFeed } from './computerupdate.ts';
 import { isThisMachine } from '../kit/lib/localaddr.mjs';
+import { ownAddresses } from './netaddr.ts';
 
 const FILE = path.join(DATA_DIR, 'mac.json');
 const LOG = path.join(DATA_DIR, 'mac-log.jsonl');
@@ -307,8 +307,7 @@ export function setSelfNode(fn: (() => Promise<string | null>) | null) {
 }
 /** The connection comes from this machine: one of its own addresses, or its own network node. */
 async function isSelf(ip: string, nodeId: string): Promise<boolean> {
-  const own = Object.values(os.networkInterfaces()).flat().map((a) => a?.address);
-  if (own.includes(ip)) return true;
+  if (ownAddresses().has(ip.toLowerCase().replace(/^::ffff:(?=\d+\.)/, ''))) return true;
   const self = await selfId();
   return !!self && self === nodeId;
 }
