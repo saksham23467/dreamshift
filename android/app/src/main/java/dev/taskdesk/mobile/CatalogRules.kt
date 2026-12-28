@@ -116,7 +116,7 @@ object CatalogRules {
     /** GitHub stars, short, the one rule of every count (ShortCount): 950, 1.2k, 18k. */
     fun stars(n: Int?): String? = if (n == null || n < 0) null else ShortCount.text(n.toDouble())
 
-    /** The stars for the sheet: "48.2K on GitHub". */
+    /** The stars for the sheet: "48k on GitHub". */
     fun starsLine(n: Int): String = tr("{n} on GitHub", "n" to (stars(n) ?: "$n"))
 
     /** How it signs in, in a word (the web's `KINDS`); an unknown kind counts as none. */

@@ -148,7 +148,7 @@ class UsageRulesTest {
         )
         val t = s.copy(perDay = days)
         val alice = UsageSummary.Share("alice", "Alice", cost = 20.0, share = 0.4, tokens = 12_345.0)
-        assertTrue(UsageRules.cellText(days[0], alice).endsWith("· Alice: 12K tokens · $20 at API prices"))
+        assertTrue(UsageRules.cellText(days[0], alice).endsWith("· Alice: 12k tokens · $20 at API prices"))
         assertTrue(UsageRules.cellText(days[1], alice).endsWith("· Alice: nothing"))
         assertEquals(1, UsageRules.activeDays(t, "alice"))
         assertEquals(12_345.0, UsageRules.tokenMax(t), 0.0)

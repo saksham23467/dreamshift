@@ -86,7 +86,7 @@ class CatalogRulesTest {
         assertEquals("Maps", CatalogRules.rowLine(gh.copy(about = "Maps", publisher = dev.taskdesk.mobile.api.CatalogPublisher("Example", "example.com"))))
         assertEquals("", CatalogRules.rowLine(gh.copy(publisher = dev.taskdesk.mobile.api.CatalogPublisher("Example", "example.com"))))
         assertEquals("950 on GitHub", CatalogRules.starsLine(950))
-        assertEquals("48.2K on GitHub", CatalogRules.starsLine(48_200))
+        assertEquals("48k on GitHub", CatalogRules.starsLine(48_200))
         assertEquals("Sign-in", CatalogRules.kindLabel("cimd"))
         assertEquals("Own app", CatalogRules.kindLabel("oauth-app"))
     }

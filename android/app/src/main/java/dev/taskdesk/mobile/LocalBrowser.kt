@@ -144,7 +144,7 @@ object PreviewAddress {
     }
 
     /** True for any address that names this phone (ThisMachine: 127.0.0.0/8, localhost, ::1, 0.0.0.0, any port, http or https). */
-    fun isLoopback(address: String): Boolean = ThisMachine.host(parsed(address)?.host ?: return false)
+    fun isLoopback(address: String): Boolean = parsed(address)?.host?.let(ThisMachine::host) ?: false
 
     /**
      * The app's own form of a loopback address: a file of the task as its server path, a page of a share (with its open

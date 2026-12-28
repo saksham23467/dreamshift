@@ -172,7 +172,7 @@ final class UsageReportTests: XCTestCase {
             .init(day: "2026-12-02", cost: 0, byProvider: [:], byPerson: [:], tokensByPerson: [:]),
         ]
         let alice = UsageSummary.Share(id: "alice", label: "Alice", cost: 20, share: 0.4, tokens: 12_345)
-        XCTAssertTrue(UsageReport.cellText(s.perDay![0], alice).hasSuffix("· Alice: 12K tokens · $20 at API prices"))
+        XCTAssertTrue(UsageReport.cellText(s.perDay![0], alice).hasSuffix("· Alice: 12k tokens · $20 at API prices"))
         XCTAssertTrue(UsageReport.cellText(s.perDay![1], alice).hasSuffix("· Alice: nothing"))
         XCTAssertEqual(UsageReport.activeDays(s, "alice"), 1)
         XCTAssertEqual(UsageReport.tokenMax(s), 12_345)
