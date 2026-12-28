@@ -3,7 +3,7 @@
 // approvals end and scheduled jobs pause for review. Never an agent: a text an agent reads must not transfer ownership.
 import fs from 'node:fs';
 import path from 'node:path';
-import type { Ctx } from './ctx.ts';
+import { byAgent, type Ctx } from './ctx.ts';
 import { addEvent, getEvents, getTask, listTasks, patchEvent, updateTask, type Task } from './store.ts';
 import { getPerson, isMultiplayer } from './people.ts';
 import { dropMcpToken, insideHome, isAdmin, personHome } from './authz.ts';
@@ -298,7 +298,7 @@ function moveTask(task: Task, from: string, to: string, ctx: Ctx | null): string
   for (const u of [unit, `${unit}-ctl`]) void stopRunAs(u).catch(() => {});
   const paused = jobs?.some((j) => !j.paused) ? '; its scheduled jobs are paused until they review them' : '';
   const reminder = followUp ? `; ${getPerson(from)?.name ?? from}'s reminder only brings it back to Needs you` : '';
-  const agent = ctx?.actor.kind === 'agent' ? ` (asked their agent to)` : '';
+  const agent = ctx && byAgent(ctx) ? ` (asked their agent to)` : '';
   const text = `${getPerson(to)?.name ?? to} took it over from ${getPerson(from)?.name ?? from}${agent}${paused}${reminder}`;
   if (ctx) activity(task.id, 'schedule', text, { by: byOf(ctx, task.id) });
   else activity(task.id, 'schedule', text);

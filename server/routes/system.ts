@@ -354,7 +354,7 @@ export function register(router: Router) {
     // The chats that need the person now, as the badge counts them (push.ts needingFor): the desktop app's watcher of
     // a saved server it does not show (electron/watch.cjs) counts and notifies from this. Only chats in the person's list.
     if (parts[1] === 'me' && parts[2] === 'needs-you' && parts.length === 3 && method === 'GET') {
-      if (ctx.actor.kind === 'agent') return json(res, 403, { error: 'Only the person’s own apps read this.' });
+      if (byAgent(ctx)) return json(res, 403, { error: 'Only the person’s own apps read this.' });
       const p = ctx.person ?? null;
       const mine = new Set(tasksFor(p).map((t) => t.id));
       return json(res, 200, needingFor(p).filter((t) => mine.has(t.id)).map((t) => ({ id: t.id, title: t.title, pending: t.pending ?? null, asking: !!t.asking })));

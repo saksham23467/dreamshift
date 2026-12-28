@@ -7,7 +7,7 @@
 // exactly as it was sent (the chat still names its writer). Decline drops it. Stop stays open to everyone (it runs
 // nothing). Admins are no owners here either. Counted as the owner: the agents of the owner's own chats and Bots (they
 // act for them), and a Bot's team and manager (the owner put them there to talk to it).
-import type { Ctx } from './ctx.ts';
+import { agentTask, type Ctx } from './ctx.ts';
 import { addEvent, getEvents, getTask, patchEvent, updateTask, type ChatEvent, type Task } from './store.ts';
 import { viewOf } from '../web/view.ts';
 import { notifyPersonTask } from './push.ts';
@@ -123,7 +123,8 @@ export function holdRequest(ctx: Ctx, task: Task, action: string, body: Record<s
   const { taskVersion: _v, ...kept } = body;
   const request: HeldRequest = { action, body: kept, actor: ctx.actor, ...(ctx.via ? { via: ctx.via } : {}) };
   const who = nameOf(from);
-  const agent = ctx.actor.kind === 'agent' ? ` (the agent of ${who}'s chat “${getTask(ctx.actor.taskId)?.title ?? 'another chat'}”)` : '';
+  const asker = agentTask(ctx);
+  const agent = asker ? ` (the agent of ${who}'s chat “${getTask(asker)?.title ?? 'another chat'}”)` : '';
   // Like a reply, it brings the chat back from Archive or Later: the card waits in the owner's Needs you.
   const before = viewOf(task);
   if (task.status === 'archived' || task.remindAt) updateTask(task.id, { status: task.status === 'archived' ? 'input' : task.status, remindAt: null });
