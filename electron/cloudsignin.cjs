@@ -180,7 +180,7 @@ function decide(view) {
  * desktop: safeStorage's 'basic_text' backend) it is kept in memory only, never in plain text: the person signs in
  * again after a restart.
  */
-function tokenStore({ file, safeStorage, fsx = fs }) {
+function tokenStore({ file, safeStorage }) {
   let mem = null;
   const sealed = () => {
     try {
@@ -199,10 +199,10 @@ function tokenStore({ file, safeStorage, fsx = fs }) {
       if (mem) return mem;
       // No token file: nothing to open, so safeStorage is not asked. On a Mac its first use opens the Keychain (a
       // prompt for a person, a hang on a headless build machine), and the File menu asks this at every start.
-      if (!fsx.existsSync(file)) return null;
+      if (!fs.existsSync(file)) return null;
       if (!sealed()) return null;
       try {
-        const t = safeStorage.decryptString(fsx.readFileSync(file));
+        const t = safeStorage.decryptString(fs.readFileSync(file));
         return TOKEN_RE.test(t) ? (mem = t) : null;
       } catch {
         return null;
@@ -222,7 +222,7 @@ function tokenStore({ file, safeStorage, fsx = fs }) {
     clear() {
       mem = null;
       try {
-        fsx.rmSync(file, { force: true });
+        fs.rmSync(file, { force: true });
       } catch {}
     },
     has() {
