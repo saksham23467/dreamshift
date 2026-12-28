@@ -3097,7 +3097,8 @@ function shareUploads(owner: Person, cwd: string, taskId: string, message: strin
       child.once('error', reject);
       child.once('exit', (code) => (code === 0 ? resolve() : reject(new Error(`exit ${code}`))));
       child.stdin?.on('error', () => {}); // EPIPE when it exited first: never crash the service
-      fs.createReadStream(from).on('error', () => child.stdin?.end()).pipe(child.stdin!);
+      // A file that cannot be read keeps its path (never an empty copy that the message names).
+      fs.createReadStream(from).on('error', (e) => { child.kill('SIGKILL'); reject(e); }).pipe(child.stdin!);
     }),
   );
 }
