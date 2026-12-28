@@ -29,7 +29,7 @@
 // call reads a secret or loses one: an agent's change goes through login_change, which keeps the history). Revealing a
 // password is the person's own click in the app only (never an agent, never a request from this server itself).
 import type { Router } from './router.ts';
-import { json, readBody, route } from './router.ts';
+import { json, readBody, readOptionalBody, route } from './router.ts';
 import { personOf } from '../requestperson.ts';
 import { agentTask, byAgent, type Ctx } from '../ctx.ts';
 import { isMultiplayer } from '../people.ts';
@@ -234,7 +234,7 @@ export function register(router: Router) {
       const what = parts[2];
       // An agent that wants a secret is pointed to the tool that uses it without showing it: card_fill for a card.
       if (byAgent(ctx) && (what === 'reveal' || what === 'code')) {
-        const b = await readBody(req, 64 * 1024).catch(() => ({}) as Record<string, unknown>);
+        const b = await readOptionalBody(req, 64 * 1024);
         let kind: string | undefined;
         try {
           kind = itemsOf(p, b.slug).find((i) => i.id === b.id)?.kind;

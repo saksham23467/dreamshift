@@ -31,7 +31,7 @@ import { isServer } from './mode.ts';
 import { RESTART_HEADER, restartHeader } from './serverupdate.ts';
 import { meshConfig } from './mesh.ts';
 import { SHARE_PREFIX, servePhoneShare } from './meshshare.ts';
-import { failed, jsonCached, jsonListBy, jsonVersioned, listDelta, readCapped, requestUrl } from './routes/router.ts';
+import { failed, jsonCached, jsonListBy, jsonVersioned, listDelta, readBody, requestUrl } from './routes/router.ts';
 import { toWire } from './publictask.ts';
 import { closeStreamsFor, openStream, recheckStreams } from './mobilestream.ts';
 import { idempotent, IDEMPOTENT_SERVER_HEADER, tapBody } from './idempotency.ts';
@@ -700,24 +700,10 @@ export function allowed(method: string, parts: string[]): boolean {
   return false;
 }
 
-/** A JSON body of at most `limit` bytes as an object ({} for none or not an object); null when it was too large, the
- *  413 then already answered (router.ts readCapped). Not JSON: an error (a 400 from the handler's catch). */
-async function readJson(req: http.IncomingMessage, res: http.ServerResponse, limit = 16 * 1024): Promise<Record<string, unknown> | null> {
-  const raw = await readCapped(req, res, limit, 'Too large');
-  if (!raw) return null;
-  let v: unknown;
-  try {
-    v = raw.length ? JSON.parse(raw.toString('utf8')) : {};
-  } catch {
-    throw new Error('Bad JSON');
-  }
-  return v && typeof v === 'object' ? (v as Record<string, unknown>) : {};
-}
-
 /** Push notifications (push.ts): register this phone's device token, forget it (unpair), send a test. */
 async function pushRoute(ctx: Ctx, req: http.IncomingMessage, res: http.ServerResponse, action: string | undefined) {
-  const body = await readJson(req, res);
-  if (!body) return;
+  // Not JSON (400) or too large (413): answered by the listener's catch (router.ts failed, json).
+  const body = await readBody(req, 16 * 1024);
   if (action === undefined) {
     try {
       const r = await registerPhone(body, ctx.person);
@@ -756,8 +742,7 @@ export async function vaultRoute(ctx: Ctx, req: http.IncomingMessage, res: http.
     // Dreamshift's own vaults (pwstore.ts): the phone reads them itself (its keep copy of each vault's key, Face ID).
     if (parts.length === 3 && parts[2] === 'passwords' && method === 'GET') return json(res, 200, { person, vaults: phoneVaultsOf(person) });
     if (method !== 'POST') return json(res, 404, { error: 'Not found' });
-    const body = await readJson(req, res, BODY_LIMIT);
-    if (!body) return;
+    const body = await readBody(req, BODY_LIMIT);
     // Changes from the phone: the secret fields come sealed to the vault's key; a lower level needs the vault's key,
     // which only the phone can open (its keep copy), handed over for this one change.
     if (parts[2] === 'passwords' && parts.length === 4) {
