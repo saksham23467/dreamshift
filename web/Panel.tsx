@@ -2,7 +2,7 @@ import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { api, type ChatEvent, type GitInfo, type LinearIssue, type Link, type Subagent, type Task } from './api.ts';
 import { collectOutputs, OutputsList, type OutputFilter } from './Artifacts.tsx';
 import { BentoSpendRing } from './BentoCharts.tsx';
-import { useT } from './i18n.ts';
+import { useT, plural } from './i18n.ts';
 import { I } from './icons.tsx';
 import { duration, kTok, Md, tildify } from './md.tsx';
 import { ModelLabel } from './Models.tsx';
@@ -91,7 +91,7 @@ function AgentDetails({ agents }: { agents: Subagent[] }) {
         const facts = [
           elapsed,
           agent.type && agent.type !== 'general-purpose' ? agent.type : null,
-          agent.toolUses ? (agent.toolUses === 1 ? tr('1 tool') : tr('{n} tools', { n: agent.toolUses })) : null,
+          agent.toolUses ? plural('1 tool', '{n} tools', agent.toolUses) : null,
           agent.tokens ? tr('{n} tokens', { n: kTok(agent.tokens) }) : null,
         ].filter(Boolean);
         const badgeTone = agent.status === 'running' || agent.status === 'completed' ? 'ok' : agent.status === 'failed' ? 'off' : '';

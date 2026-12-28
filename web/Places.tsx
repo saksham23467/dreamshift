@@ -14,7 +14,7 @@ import { Notice, Button, Kbd, SkeletonRows } from "./ui.tsx";
 import { Input } from "./components/ui/input.tsx";
 import { Label } from "./components/ui/label.tsx";
 import { inOverlay, escUsed } from "./typing.ts";
-import { serverText, t, uiLocale, useT } from './i18n.ts';
+import { serverText, t, uiLocale, useT, plural } from './i18n.ts';
 
 const gb = (mb?: number) => (mb == null ? '?' : (mb / 1024).toFixed(1));
 
@@ -349,7 +349,7 @@ export function PlacesDialog({ task, onClose, onDone, title, startAdding = false
                           <span className="icol-num" />
                         )}
                         {p && p.id !== AUTO && p.status.ok ? (
-                          <span className="icol-num" data-tip={p.tasks === 1 ? tr('1 chat') : tr('{n} chats', { n: p.tasks })}>
+                          <span className="icol-num" data-tip={plural('1 chat', '{n} chats', p.tasks)}>
                             <I.message />
                             {p.tasks}
                           </span>

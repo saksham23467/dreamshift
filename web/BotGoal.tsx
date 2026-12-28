@@ -10,7 +10,7 @@ import { Label } from "./components/ui/label.tsx";
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "./components/ui/collapsible.tsx";
 import { Textarea } from "./components/ui/textarea.tsx";
 import { isMine } from "./team.ts";
-import { uiLocale, useT } from "./i18n.ts";
+import { plural, uiLocale, useT } from "./i18n.ts";
 import { dayText, stampText } from "./dayyear.ts";
 import { JobButtons } from "./jobs.tsx";
 import { BentoBigChart, BentoSparkline, formatGoalTarget, formatGoalValue, goalLatest, goalOnTarget } from "./BentoCharts.tsx";
@@ -548,7 +548,7 @@ function MetricCard({ task, goal, ask, onClose }: { task: Task; goal: Goal; ask:
         : goal.paused
           ? tr("Optimization paused")
           : goal.remaining
-            ? tr(goal.remaining === 1 ? "1 run left" : "{n} runs left", { n: goal.remaining })
+            ? plural("1 run left", "{n} runs left", goal.remaining)
             : tr("Tracking only");
   return (
     <Dialog ref={dialog} className="goal-card" aria-label={goal.metric} onClose={onClose}

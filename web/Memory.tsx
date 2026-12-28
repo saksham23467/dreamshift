@@ -8,7 +8,7 @@ import { SetAdvanced, SetGroup, SetRow, SetTitle } from "./Settings.tsx";
 import { isTyping, escUsed } from "./typing.ts";
 import { matches } from "./search.ts";
 import { parseDay } from "./calendar.ts";
-import { useT } from "./i18n.ts";
+import { plural, useT } from "./i18n.ts";
 import { dayMonth } from "./ago.ts";
 import { Empty, Segmented, Select, Badge, Button, Skeleton, SkeletonRows, SearchField, SearchEmpty, Highlight } from "./ui.tsx";
 import { Input } from "./components/ui/input.tsx";
@@ -94,7 +94,7 @@ export function MemoryPage({ flash }: { flash: (text: string) => void }) {
       .importMemory()
       .then((r) => {
         const n = r.imported.length + r.updated.length;
-        flash(n ? (n === 1 ? tr("{n} note imported from the models' own memories.", { n }) : tr("{n} notes imported from the models' own memories.", { n })) : tr("Nothing new in the models' own memories."));
+        flash(n ? plural("{n} note imported from the models' own memories.", "{n} notes imported from the models' own memories.", n) : tr("Nothing new in the models' own memories."));
         return load();
       })
       .catch((e) => flash((e as Error).message))
@@ -131,7 +131,7 @@ export function MemoryPage({ flash }: { flash: (text: string) => void }) {
     );
   const l = state.lint;
   const issues = [
-    l.duplicates.length && (l.duplicates.length === 1 ? tr("{n} pair that looks like duplicates", { n: 1 }) : tr("{n} pairs that look like duplicates", { n: l.duplicates.length })),
+    l.duplicates.length && plural("{n} pair that looks like duplicates", "{n} pairs that look like duplicates", l.duplicates.length),
     l.tooLong.length && tr("{n} too long", { n: l.tooLong.length }),
     l.gonePaths.length && tr("{n} with a path that is gone", { n: l.gonePaths.length }),
     l.secrets?.length && tr("{n} with a secret", { n: l.secrets.length }),
