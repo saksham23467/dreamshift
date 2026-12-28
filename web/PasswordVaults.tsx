@@ -21,6 +21,7 @@ import { MacLogins, SITE_LOGINS_EVENT } from "./Mac.tsx";
 import { PW_APPS, PwAppLogo, type PwApp } from "./pwapps.tsx";
 import { isTyping, inOverlay, escUsed } from "./typing.ts";
 import { cardExp, cardProblem } from "./pwcard.ts";
+import { showArchiveFoot } from "./pwvault.ts";
 import { computerLabel } from "./device.ts";
 import { needsSwitch } from "./bindswitch.ts";
 import { BIND_SWITCH_CLOSED, openBindSwitch } from "./BindSwitch.tsx";
@@ -621,7 +622,7 @@ export function VaultPage({ vault, all, flash, reload, onBack, phone }: { vault:
             )}
             {shown.length > 500 && <div className="muted small pw-pad">{tr("Showing 500 of {n}: search to find the rest.", { n: shown.length })}</div>}
           </div>
-          {archived > 0 && (
+          {showArchiveFoot(archive, archived) && (
             <Button variant="ghost" size="sm" className="pw-list-foot" onClick={() => setArchive(!archive)}>
               {archive ? `‹ ${tr("Back to the items")}` : tr("Archive ({n})", { n: archived })}
             </Button>
