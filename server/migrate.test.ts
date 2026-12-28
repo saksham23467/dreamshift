@@ -54,6 +54,12 @@ test('single-user mode: no people.json, nothing changes', async () => {
 
 test('a computer with chats but no finished tour is marked as set up once, at the first start with this code (#7567)', () => {
   const state = path.join(dir, 'migrations.json');
+  // A server never takes the mark (its people go through their own first start) and writes nothing.
+  if (process.env.TASKDESK_MODE === 'server') {
+    assert.equal(markLocalOnboarded(4), false);
+    assert.ok(!fs.existsSync(state));
+    return;
+  }
   // A new install (no chats of its own) is not marked, and never later: the check ran once.
   // (set in memory only: the later tests check the tasks' saved times)
   for (const id of ['a1', 'b2']) store.getTask(id)!.quiet = true;
