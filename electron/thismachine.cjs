@@ -1,4 +1,4 @@
-// Whether a host is this machine: the desktop app's port of kit/lib/localaddr.mjs isThisMachine (the app ships only
+// Whether a host is this machine: the desktop app's port of kit/lib/localaddr.mjs isThisMachine and isLoopbackName (the app ships only
 // electron/). electron/thismachine.test.cjs runs the same cases (web/localaddr.cases.json); change the two together.
 
 /** a.b.c.d as a number, or -1 when it is no IPv4 address (0 to 255, no leading zero). */
@@ -19,6 +19,13 @@ function isThisMachine(host) {
   return (n >= 0 && Math.floor(n / 2 ** 24) === 127) || (!!(dotted || hex) && n === 0);
 }
 
+/** localhost, 127.0.0.1 or ::1 exactly as written (brackets or not, any case): where a key or a code goes to the
+ *  address (kit/lib/localaddr.mjs isLoopbackName). */
+function isLoopbackName(host) {
+  const h = String(host).toLowerCase().replace(/^\[|\]$/g, '');
+  return h === 'localhost' || h === '127.0.0.1' || h === '::1';
+}
+
 /** Whether a URL's host is this machine (the app's own service); false for no URL. */
 function isThisMachineUrl(url) {
   try {
@@ -28,4 +35,4 @@ function isThisMachineUrl(url) {
   }
 }
 
-module.exports = { isThisMachine, isThisMachineUrl };
+module.exports = { isLoopbackName, isThisMachine, isThisMachineUrl };

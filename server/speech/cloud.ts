@@ -7,10 +7,9 @@ import http from 'node:http';
 import https from 'node:https';
 import net from 'node:net';
 import { safeLookup } from '../mailimg.ts';
-import { blockedAddress as blocked } from '../netaddr.ts';
 import { readKeyFor } from '../providers.ts';
 import { isMultiplayer } from '../people.ts';
-import { internalAddress } from '../netaddr.ts';
+import { blockedAddress, internalAddress } from '../netaddr.ts';
 import type { Cloud, CloudProvider } from './prefs.ts';
 import { openaiUrl } from './openaibase.ts';
 import { clip } from '../../web/imagerefs.ts';
@@ -136,7 +135,7 @@ export async function checkCustomHost(url: string, shared = isMultiplayer(), loo
   if (!shared) return;
   const host = new URL(url).hostname.replace(/^\[|\]$/g, '');
   // An address written as such gets no lookup at connection time (pinnedFetch): the stricter rule of mail images (netaddr.ts blockedAddress) here.
-  if (net.isIP(host) && blocked(host)) throw new Error('Custom endpoint: on a shared server it must be a public address.');
+  if (net.isIP(host) && blockedAddress(host)) throw new Error('Custom endpoint: on a shared server it must be a public address.');
   const all = await lookup(host).catch(() => []);
   if (!all.length) throw new Error(`Custom endpoint: ${host} was not found.`);
   if (all.some((a) => internalAddress(a.address))) throw new Error('Custom endpoint: on a shared server it must be a public address.');

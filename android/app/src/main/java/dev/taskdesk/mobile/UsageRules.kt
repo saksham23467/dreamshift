@@ -126,7 +126,7 @@ object UsageRules {
     /** "Mon 14 Dec" in the app's language (a cell's read-out). */
     fun dayName(d: String): String = runCatching { LocalDate.parse(d).let { "${DateText.weekday(it)} ${DateText.day(it)}" } }.getOrDefault(d)
 
-    /** One cell read out (the web's tip): "Mon 14 Dec · Alice: 12K tokens · $3.20 at API prices", or "…: nothing". */
+    /** One cell read out (the web's tip): "Mon 14 Dec · Alice: 12k tokens · $3.20 at API prices", or "…: nothing". */
     fun cellText(d: UsageSummary.Day, p: UsageSummary.Share, listPrice: Boolean = true): String {
         val n = d.tokensByPerson?.get(p.id) ?: 0.0
         return if (n > 0) tr(if (listPrice) "{day} · {person}: {tokens} tokens · {cost} at API prices" else "{day} · {person}: {tokens} tokens · {cost}", "day" to dayName(d.day), "person" to p.label, "tokens" to tokens(n), "cost" to money(d.byPerson[p.id] ?: 0.0))

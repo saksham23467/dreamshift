@@ -18,6 +18,7 @@ import crypto from 'node:crypto'
 import fs from 'node:fs'
 import http from 'node:http'
 import os from 'node:os'
+import { isLoopbackName } from './localaddr.mjs'
 import path from 'node:path'
 import readline from 'node:readline'
 import { Readable } from 'node:stream'
@@ -230,7 +231,7 @@ export async function authServer(serverUrl, f = fetch) {
 export function safeTokenEndpoint(u) {
   try {
     const x = new URL(u)
-    return !x.username && !x.password && (x.protocol === 'https:' || (x.protocol === 'http:' && ['localhost', '127.0.0.1', '[::1]'].includes(x.hostname)))
+    return !x.username && !x.password && (x.protocol === 'https:' || (x.protocol === 'http:' && isLoopbackName(x.hostname)))
   } catch {
     return false
   }
@@ -354,7 +355,7 @@ export function botCheck(r) {
 export function validRedirect(u) {
   try {
     const x = new URL(u)
-    return !x.hash && !x.username && (x.protocol === 'https:' || (x.protocol === 'http:' && ['localhost', '127.0.0.1', '[::1]'].includes(x.hostname)))
+    return !x.hash && !x.username && (x.protocol === 'https:' || (x.protocol === 'http:' && isLoopbackName(x.hostname)))
   } catch {
     return false
   }

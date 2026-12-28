@@ -20,7 +20,7 @@ import { DATA_DIR, eventsPage, eventsVersion, getEvents, getTask, isHiddenTask, 
 import { fixedBotShown } from './fixedbots.ts';
 import { archiveCounts, archivePage, archiveQuery, forPhone, listOf, PHONE_RECENT_ARCHIVE, phoneTask, slimTask, withoutArchive } from './tasklist.ts';
 import { can, isAdmin } from './authz.ts';
-import { LOCAL_CTX, byAgent, type Ctx } from './ctx.ts';
+import { LOCAL_CTX, byAgent, byHand, type Ctx } from './ctx.ts';
 import { tcpFromThisMachine } from './identity.ts';
 import { mobileCtx } from './localctx.ts';
 import { getPerson, isMultiplayer, listPeople } from './people.ts';
@@ -266,10 +266,10 @@ export async function mobileCtxFor(req: http.IncomingMessage, localCtx = mobileC
 export function phoneToken(ctx: Ctx): { ok: true; token: string } | { ok: false; status: number; error: string } {
   if (process.env.TASKDESK_MOBILE === '0') return { ok: false, status: 409, error: 'The phone listener is off on this server (TASKDESK_MOBILE=0).' };
   if (isMultiplayer()) {
-    if (!ctx.person || ctx.actor.kind !== 'person' || ctx.actor.person !== ctx.person || !getPerson(ctx.person)) return { ok: false, status: 403, error: 'Forbidden' };
+    if (!ctx.person || !byHand(ctx) || ctx.actor.person !== ctx.person || !getPerson(ctx.person)) return { ok: false, status: 403, error: 'Forbidden' };
     return { ok: true, token: mobileTokenFor(ctx.person) };
   }
-  if (ctx.person !== null || ctx.via) return { ok: false, status: 403, error: 'Forbidden' };
+  if (ctx.person !== null || byAgent(ctx)) return { ok: false, status: 403, error: 'Forbidden' };
   return { ok: true, token: mobileToken() };
 }
 

@@ -7,7 +7,7 @@
 // exactly as it was sent (the chat still names its writer). Decline drops it. Stop stays open to everyone (it runs
 // nothing). Admins are no owners here either. Counted as the owner: the agents of the owner's own chats and Bots (they
 // act for them), and a Bot's team and manager (the owner put them there to talk to it).
-import { agentTask, type Ctx } from './ctx.ts';
+import { agentTask, byHand, type Ctx } from './ctx.ts';
 import { addEvent, getEvents, getTask, patchEvent, updateTask, type ChatEvent, type Task } from './store.ts';
 import { viewOf } from '../web/view.ts';
 import { notifyPersonTask } from './push.ts';
@@ -157,7 +157,7 @@ export async function answerTeammate(
   replay: (ctx: Ctx, action: string, body: Record<string, unknown>) => Promise<{ status: number; body: unknown }>,
 ): Promise<{ status: number; body: unknown }> {
   const p = card.proposal as TeammateProposal;
-  if (ctx.actor.kind !== 'person' || ctx.via || ctx.person !== task.owner) return { status: 403, body: { error: `Only ${nameOf(task.owner ?? p.to)} allows or declines this, by their own click.` } };
+  if (!byHand(ctx) || ctx.person !== task.owner) return { status: 403, body: { error: `Only ${nameOf(task.owner ?? p.to)} allows or declines this, by their own click.` } };
   if (card.answered || card.closed) return { status: 409, body: { error: 'This card was already answered.' } };
   if (choice !== TEAMMATE_ALLOW && choice !== TEAMMATE_DECLINE) return { status: 400, body: { error: 'Allow or Decline.' } };
   patchEvent(task.id, card.id, { answered: true });

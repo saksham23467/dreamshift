@@ -226,7 +226,7 @@ enum UsageReport {
         return p.date(from: d).map { f.string(from: $0) } ?? d
     }
 
-    /// One cell read out (the web's tip): "Mon 14 Dec · Alice: 12K tokens · $3.20 at API prices", or "…: nothing".
+    /// One cell read out (the web's tip): "Mon 14 Dec · Alice: 12k tokens · $3.20 at API prices", or "…: nothing".
     static func cellText(_ d: UsageSummary.Day, _ p: UsageSummary.Share, listPrice: Bool = true) -> String {
         let n = d.tokensByPerson?[p.id] ?? 0
         return n > 0

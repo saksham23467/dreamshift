@@ -5,27 +5,35 @@
 //   and their IPv4-mapped forms). An approval page, a sign-in link or a saved server that is this machine.
 // - isLocalNetwork(host): this machine or a network behind it, as a name or an address literal: the private IPv4
 //   ranges, 100.64.0.0/10 (CGNAT, the Dreamshift network), link-local, IPv6 unique local and link-local, and names
-//   under .local (mDNS), .lan, .internal and .home.arpa. Such a host never takes an exit of the server browser
-//   (browserproxy.ts, the PAC script) and a webhook address on it is not public (routes/webhooks.ts).
+//   under .local (mDNS), .lan, .internal and .home.arpa. A webhook address on it is not public (routes/webhooks.ts),
+//   a custom model endpoint on it needs no key (providers.ts nearHost).
+// - staysDirect(host): the narrower rule of the server browser (browserproxy.ts, the PAC script): what it reaches
+//   without its exit. Loopback, localhost and .localhost, the private IPv4 ranges, 100.64.0.0/10 and .local; the
+//   ranges marked `direct` below. Not link-local (the cloud's metadata service at 169.254.169.254), not IPv6
+//   networks, mapped forms or 0.0.0.0, not .lan/.internal/.home.arpa names (metadata.google.internal): those go
+//   through the exit like any site.
+// - isLoopbackName(host): localhost, 127.0.0.1 or ::1 exactly as written. Where a key or a secret goes to the address
+//   (the vault link, a plain-http speech endpoint): a name under .localhost or another 127.x address is this machine
+//   too, but outside a browser a resolver may answer such a name otherwise.
 // - ADDRESS_RANGES: the same table for the checks of resolved addresses (server/netaddr.ts builds its BlockList from
 //   it): `machine` and `network` as above, `special` the other ranges no public host has (a request of the service
 //   never goes there), `nofetch` documentation, relay and IPv4-in-IPv6 ranges (no icon or mail image is ever there).
 // The cases are in web/localaddr.cases.json; the desktop app, which ships only electron/, runs them against its port
 // of isThisMachine (electron/thismachine.cjs).
 
-/** [first address, prefix length, kind]. */
+/** [first address, prefix length, kind, 'direct' when the server browser reaches it without its exit]. */
 export const ADDRESS_RANGES = {
   v4: [
     ['0.0.0.0', 8, 'special'],
-    ['10.0.0.0', 8, 'network'],
-    ['100.64.0.0', 10, 'network'],
-    ['127.0.0.0', 8, 'machine'],
+    ['10.0.0.0', 8, 'network', 'direct'],
+    ['100.64.0.0', 10, 'network', 'direct'],
+    ['127.0.0.0', 8, 'machine', 'direct'],
     ['169.254.0.0', 16, 'network'],
-    ['172.16.0.0', 12, 'network'],
+    ['172.16.0.0', 12, 'network', 'direct'],
     ['192.0.0.0', 24, 'special'],
     ['192.0.2.0', 24, 'nofetch'], // documentation
     ['192.88.99.0', 24, 'nofetch'], // the old 6to4 relay (private-scan: allow IANA special-purpose range)
-    ['192.168.0.0', 16, 'network'],
+    ['192.168.0.0', 16, 'network', 'direct'],
     ['198.18.0.0', 15, 'special'],
     ['198.51.100.0', 24, 'nofetch'], // documentation
     ['203.0.113.0', 24, 'nofetch'], // documentation
@@ -94,6 +102,7 @@ function numbered(list, kinds, bits) {
 const MACHINE_V4 = numbered(ADDRESS_RANGES.v4, ['machine'], 32)
 const LOCAL_V4 = numbered(ADDRESS_RANGES.v4, ['machine', 'network'], 32)
 const LOCAL_V6 = numbered(ADDRESS_RANGES.v6, ['network'], 16)
+const DIRECT_V4 = numbered(ADDRESS_RANGES.v4.filter((r) => r[3] === 'direct'), ['machine', 'network'], 32)
 
 /** Whether `n` (an address's number, or -1) lies in one of `ranges` of a `bits`-bit address. */
 function inRanges(n, ranges, bits) {
@@ -120,14 +129,27 @@ export function isLocalNetwork(host) {
   return !!g && inRanges(parseInt(g[1], 16), LOCAL_V6, 16)
 }
 
-/** isLocalNetwork as a function `isLocal(host)` of a PAC script: the same code, its tables written in. */
+/** Whether a host is this machine's loopback exactly as written: localhost, 127.0.0.1 or ::1 (brackets or not, any case). */
+export function isLoopbackName(host) {
+  var h = String(host).toLowerCase().replace(/^\[|\]$/g, '')
+  return h === 'localhost' || h === '127.0.0.1' || h === '::1'
+}
+
+/** Whether the server browser reaches a host (as in a URL, any case, IPv6 in brackets or not) without its exit. */
+export function staysDirect(host) {
+  var h = String(host).toLowerCase().replace(/^\[|\]$/g, '')
+  if (h === 'localhost' || h === '::1' || /\.localhost$/.test(h) || /\.local$/.test(h)) return true
+  return inRanges(v4Number(h), DIRECT_V4, 32)
+}
+
+/** staysDirect as a function `isLocal(host)` of a PAC script: the same code, its table written in. */
 export function localPacFunction() {
-  const data = { ENDINGS, MACHINE_V4, LOCAL_V4, LOCAL_V6 }
+  const data = { DIRECT_V4 }
   return [
     'function isLocal(host) {',
     ...Object.entries(data).map(([k, v]) => `  var ${k} = ${JSON.stringify(v)};`),
-    ...[v4Number, mappedV4, bare, inRanges, isThisMachine, isLocalNetwork].map((f) => `  ${f.toString()}`),
-    '  return isLocalNetwork(host);',
+    ...[v4Number, inRanges, staysDirect].map((f) => `  ${f.toString()}`),
+    '  return staysDirect(host);',
     '}',
   ].join('\n')
 }
