@@ -14,6 +14,7 @@ import { I } from "./icons.tsx";
 import { t, uiLocale, useT } from "./i18n.ts";
 import { loc, money } from "./aicost.ts";
 import { agoText } from "./ago.ts";
+import { dayText, weekdayText } from "./dayyear.ts";
 
 const pct = (x: number) => `${Math.round(x * 100)} %`;
 const ago = (at: number) => agoText(at, Date.now());
@@ -27,8 +28,8 @@ const shiftMonth = (m: string, by: number) => {
 const monthName = (m: string) => new Date(`${m}-01T12:00:00Z`).toLocaleDateString(loc(), { month: "long", year: "numeric", timeZone: "UTC" });
 /** Tokens short: 950, 12K, 3.4M, 1.2B. */
 const tokens = (n: number) => (n < 1000 ? String(Math.round(n)) : n.toLocaleString(loc(), { notation: "compact", maximumFractionDigits: n < 10_000 || (n >= 1e6 && n < 1e7) || (n >= 1e9 && n < 1e10) ? 1 : 0 }));
-const weekDay = (d: string) => new Date(`${d}T12:00:00Z`).toLocaleDateString(loc(), { weekday: "short", timeZone: "UTC" });
-const dayName = (d: string) => new Date(`${d}T12:00:00Z`).toLocaleDateString(loc(), { day: "numeric", month: "short", timeZone: "UTC" });
+const weekDay = (d: string) => weekdayText(Date.parse(`${d}T12:00:00Z`), loc(), "UTC");
+const dayName = (d: string) => dayText(Date.parse(`${d}T12:00:00Z`), false, loc(), "UTC");
 
 const VENDOR_NAME: Record<UsageVendor, string> = { claude: "Anthropic", openai: "OpenAI", google: "Google" };
 const VENDOR_OF: Record<string, UsageVendor> = { claude: "claude", codex: "openai", antigravity: "google" };

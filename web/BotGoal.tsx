@@ -11,6 +11,7 @@ import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "./component
 import { Textarea } from "./components/ui/textarea.tsx";
 import { isMine } from "./team.ts";
 import { uiLocale, useT } from "./i18n.ts";
+import { dayText, stampText } from "./dayyear.ts";
 import { JobButtons } from "./jobs.tsx";
 import { BentoBigChart, BentoSparkline, formatGoalTarget, formatGoalValue, goalLatest, goalOnTarget } from "./BentoCharts.tsx";
 import { escUsed } from "./typing.ts";
@@ -40,7 +41,7 @@ const formatValue = (value: number, unit: string) => {
   return unit === "%" ? number + unit : [number, unit].filter(Boolean).join(" ");
 };
 
-const shortDate = (at: number) => new Date(at).toLocaleDateString(uiLocale(), { day: "numeric", month: "short" });
+const shortDate = (at: number) => dayText(at, false, uiLocale());
 
 function Trend({ goal, compact = false }: { goal: Goal; compact?: boolean }) {
   const tr = useT();
@@ -614,9 +615,7 @@ function MetricCard({ task, goal, ask, onClose }: { task: Task; goal: Goal; ask:
             <dl className="goal-tracking-facts">
               <dt>{tr("Metric")}</dt><dd>{goal.metric}</dd>
               <dt>{tr("First check")}</dt>
-              <dd>{new Intl.DateTimeFormat(uiLocale(), {
-                dateStyle: "medium", timeStyle: "short", timeZone: trackingPreview.timeZone,
-              }).format(trackingPreview.firstCheck)} · {trackingPreview.timeZone}</dd>
+              <dd>{stampText(trackingPreview.firstCheck, Date.now(), uiLocale(), trackingPreview.timeZone)} · {trackingPreview.timeZone}</dd>
               <dt>{tr("Repeats")}</dt><dd>{tr("Daily")}</dd>
             </dl>
             <p>{tr("Each check uses AI to measure and update the chart. Improvement attempts require separate approval.")}</p>
