@@ -15,6 +15,7 @@ import { DATA_DIR, getEvents, getTask, listTasks, onChange } from './store.ts';
 import { isClaude, priceFor, priceIn, priceList, type ModelPrice, type Price } from './prices.ts';
 import { wallOf } from '../web/wallclock.ts';
 import { firstJsonObject } from './modeljson.ts';
+import { writeFileAtomic } from '../kit/lib/writeatomic.cjs';
 
 export type UsageKind = 'task' | 'workflow' | 'subagent' | 'orchestrator' | 'taskdesk' | 'outside';
 export const KINDS: UsageKind[] = ['task', 'workflow', 'subagent', 'orchestrator', 'taskdesk', 'outside'];
@@ -449,10 +450,7 @@ export function forgetDeletedChats(): void {
 }
 
 function writeCategories(): void {
-  fs.mkdirSync(usageDir(), { recursive: true });
-  const tmp = `${catFile()}.tmp`;
-  fs.writeFileSync(tmp, JSON.stringify(cats));
-  fs.renameSync(tmp, catFile());
+  writeFileAtomic(catFile(), JSON.stringify(cats));
   catMtime = fs.statSync(catFile()).mtimeMs;
 }
 
