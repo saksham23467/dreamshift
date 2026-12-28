@@ -84,7 +84,7 @@ export function forwardedHost(req: http.IncomingMessage): string | undefined {
  * addresses, is treated as local, and so is one whose connection an agent opened. Only for the person-only routes that
  * must never come from an agent.
  */
-export function fromThisMachine(req: http.IncomingMessage, addrs = ownAddresses()): boolean {
+export function fromThisMachine(req: http.IncomingMessage, addrs = ownAddresses(true)): boolean {
   if (!viaUnixSocket(req)) return false;
   // An agent connected to the socket itself (on a single-user server agents run as the service's own user): it did not
   // come through the Dreamshift network's serve, so its X-Forwarded-For is its own words (localcaller.ts unixCallerOf).
@@ -98,7 +98,7 @@ export function fromThisMachine(req: http.IncomingMessage, addrs = ownAddresses(
 }
 
 /** Did a TCP request to a local listener come from this machine itself (loopback or one of its addresses)? */
-export function tcpFromThisMachine(req: http.IncomingMessage, addrs = ownAddresses()): boolean {
+export function tcpFromThisMachine(req: http.IncomingMessage, addrs = ownAddresses(true)): boolean {
   const a = (req.socket.remoteAddress ?? '').toLowerCase().replace(/^::ffff:(?=\d+\.)/, '').replace(/%.*$/, '');
   return isThisMachine(a) || addrs.has(a);
 }

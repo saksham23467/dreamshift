@@ -2,7 +2,7 @@
 const fs = require('node:fs');
 const path = require('node:path');
 const servers = require('./servers.cjs');
-const { isThisMachine } = require('./thismachine.cjs');
+const { isLoopbackName } = require('./thismachine.cjs');
 
 const DEFAULT_URL = 'http://127.0.0.1:5270';
 
@@ -119,7 +119,7 @@ function localBeside(mainUrl, mesh = false) {
   // A server on the Dreamshift network shows at 127.0.0.1 too (its proxy), but it is a server.
   if (mesh) return DEFAULT_URL;
   try {
-    if (isThisMachine(new URL(mainUrl).hostname)) return null;
+    if (isLoopbackName(new URL(mainUrl).hostname)) return null;
   } catch {
     return null;
   }

@@ -19,6 +19,7 @@ import fs from 'node:fs'
 import http from 'node:http'
 import os from 'node:os'
 import { isLoopbackName } from './localaddr.mjs'
+import { readCapped } from './reqbody.mjs'
 import path from 'node:path'
 import readline from 'node:readline'
 import { Readable } from 'node:stream'
@@ -147,6 +148,9 @@ export const loginOf = (store, name, c) => {
   return l && (!l.serverUrl || sameUrl(l.serverUrl, c.url)) ? l : undefined
 }
 export const isOpen = (c, l) => c.login === 'open' && !c.sealed && !l?.accessToken && !l?.needsLogin
+/** The largest request body the gateway reads (an MCP call or a grant), as the server's MCP forward (mcpforward.ts). */
+export const MAX_BODY = 8 << 20
+const TOO_LARGE = 'The request is too large.'
 const send = (res, status, body, headers = {}) => {
   res.writeHead(status, { 'content-type': 'application/json', ...headers })
   res.end(typeof body === 'string' ? body : JSON.stringify(body))
@@ -985,10 +989,10 @@ export function serve({ hosts, port = gatewayPort(), fd = null, single, runComma
     // A sealed connector's credential for one approval (Dreamshift, server/vaultmcp.ts), loopback only.
     if (m[2] === 'grant') {
       if (req.method !== 'POST' || !fromService(req)) return send(res, 403, { error: 'forbidden' })
-      const chunks = []
-      for await (const ch of req) chunks.push(ch)
+      const raw = await readCapped(req, res, MAX_BODY, TOO_LARGE)
+      if (!raw) return
       try {
-        const j = JSON.parse(Buffer.concat(chunks).toString('utf8'))
+        const j = JSON.parse(raw.toString('utf8'))
         // The approval ended: its credential and its own server go now.
         if (j?.drop === true && typeof j.id === 'string') {
           creds.delete(`${store.name}/${j.id}`)
@@ -1005,9 +1009,9 @@ export function serve({ hosts, port = gatewayPort(), fd = null, single, runComma
     const c = store.connectors()[name]
     if (!c) return send(res, 404, rpcError(null, `no connector ${name} on the server`))
     if (offForAgents(c)) return send(res, 200, rpcError(null, `${name} is turned off for agents (level "Never for agents"). Only the person can change that, in Dreamshift › Connectors.`))
-    const chunks = []
-    for await (const ch of req) chunks.push(ch)
-    const body = Buffer.concat(chunks)
+    // Over the limit a 413 the client reads (lib/reqbody.mjs); every agent with the gateway key reaches this path.
+    const body = await readCapped(req, res, MAX_BODY, TOO_LARGE)
+    if (!body) return
     if (c.protected) return protectedCall(store, name, c, req, res, body, { locals, runCommand, streams })
     // "Asks you" (asksFirst): without an approval's headers (loopback only, from Dreamshift) only initialize, ping and
     // tools/list (the tool names, no data); with them the call runs as usual, with the key or sign-in the kit keeps.

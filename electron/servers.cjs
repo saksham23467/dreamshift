@@ -2,7 +2,7 @@
 // the top-level fields (url, mesh, cloud) that everything else reads. The list rules are web/servers.ts's, run with the
 // same cases (web/servers.cases.json, servers.test.cjs); the rest is how server.json keeps them. Pure, no Electron.
 
-const { isThisMachine } = require('./thismachine.cjs');
+const { isLoopbackName } = require('./thismachine.cjs');
 
 const DEFAULT_PORT = { 'https:': '443', 'http:': '80' };
 /** The app's own service on this computer (Mac, Linux): its entry's id. */
@@ -61,7 +61,7 @@ function serverLabels(list) {
 const isLocalUrl = (url) => {
   try {
     const u = new URL(url);
-    return u.protocol === 'http:' && isThisMachine(u.hostname) && (u.port || '80') === '5270';
+    return u.protocol === 'http:' && isLoopbackName(u.hostname) && (u.port || '80') === '5270';
   } catch {
     return false;
   }

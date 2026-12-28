@@ -10,6 +10,7 @@ import zlib from 'node:zlib';
 import type { Ctx } from '../ctx.ts';
 import { isServer, publicHosts } from '../mode.ts';
 import { toWire } from '../publictask.ts';
+import { collect, drain, tooLarge } from '../../kit/lib/reqbody.mjs';
 
 /** One route module's handler: true when it answered the request, false to let the next module try. */
 export type Route = (ctx: Ctx, req: http.IncomingMessage, res: http.ServerResponse, url: URL) => Promise<boolean> | boolean;
@@ -347,62 +348,11 @@ export const readOptionalBody = (req: http.IncomingMessage, limit = BODY_LIMIT):
     throw e;
   });
 
-/** How long the rest of a body that is too large may still come in after its answer. */
-const DRAIN_MS = 10_000;
-
-/** The request's chunks for a route that counts them itself and may stop early: leaving a plain `for await (… of req)`
- *  destroys the connection, and with it the answer on its way out. */
-export const chunksOf = (req: http.IncomingMessage) => req.iterator({ destroyOnReturn: false }) as AsyncIterableIterator<Buffer>;
-
-/** Drops what the client is still sending, unread, for at most `DRAIN_MS`, then closes the connection: closing under it
- *  resets the connection and the client may never see the answer. Once per request. */
-const draining = new WeakSet<http.IncomingMessage>();
-function drain(req: http.IncomingMessage) {
-  if (req.readableEnded || draining.has(req)) return;
-  draining.add(req);
-  const timer = setTimeout(() => req.destroy(), DRAIN_MS);
-  req.once('close', () => clearTimeout(timer));
-  // A listener, not `resume()`: that does nothing while the route's loop is still leaving the stream.
-  req.on('data', () => {});
-}
-
-/** Answers 413 and closes the connection. The answer goes out at once and ends once the rest of the body is dropped
- *  (`drain`). */
-export function tooLarge(req: http.IncomingMessage, res: http.ServerResponse, error: string): true {
-  const body = JSON.stringify({ error });
-  res.writeHead(413, { 'content-type': 'application/json', 'content-length': Buffer.byteLength(body), connection: 'close' });
-  res.write(body);
-  if (req.readableEnded) return res.end(), true;
-  req.once('end', () => res.end());
-  drain(req);
-  return true;
-}
+// The counting reader, the 413 and the drain are kit/lib/reqbody.mjs (the kit's gateway reads its bodies the same way).
+export { chunksOf, readCapped, tooLarge } from '../../kit/lib/reqbody.mjs';
 
 /** A voice recording or dictation as it comes in (routes/speech.ts, routes/system.ts). */
 export const RECORDING_LIMIT = 30 * 1024 * 1024;
-
-/** The raw body of a route that takes bytes (a file, a recording, a webhook): the whole of it, or null when it is over
- *  `limit` bytes, and then the 413 with `error` is already answered (`tooLarge`: the answer reaches the client, the
- *  connection is not cut under it). A connection that drops mid-body throws. */
-export async function readCapped(req: http.IncomingMessage, res: http.ServerResponse, limit: number, error: string): Promise<Buffer | null> {
-  const buf = await collect(req, limit);
-  if (!buf) tooLarge(req, res, error);
-  return buf;
-}
-
-/** The whole body, or null once it passes `limit` bytes (the rest is left in the stream, the connection open). The one
- *  counting reader of request bodies: readBody and readCapped. */
-async function collect(req: http.IncomingMessage, limit: number): Promise<Buffer | null> {
-  const chunks: Buffer[] = [];
-  let size = 0;
-  for await (const chunk of chunksOf(req)) {
-    const buf = typeof chunk === 'string' ? Buffer.from(chunk, 'utf8') : Buffer.isBuffer(chunk) ? chunk : Buffer.from(chunk as Uint8Array);
-    size += buf.length;
-    if (size > limit) return null;
-    chunks.push(buf);
-  }
-  return Buffer.concat(chunks);
-}
 
 export function expandHome(p: string, home = os.homedir()) {
   return p.startsWith('~') ? path.join(home, p.slice(1)) : p;

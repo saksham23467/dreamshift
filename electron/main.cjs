@@ -143,7 +143,7 @@ const BUNDLE = process.env.TASKDESK_LOCAL_SERVICE === '0' ? null : localService.
 // No server set (the address is this computer's): the app starts its own service and shows it. The Mac runs it also
 // while the app shows a server: it carries the server's link to this Mac (server/macagent.ts).
 // A port below 1024 is no service of ours (a person cannot bind it; the checks use 127.0.0.1:9 for "no server").
-const SELF_SERVICE = !!BUNDLE && (MAC || LINUX) && !MESH && thisMachine.isThisMachineUrl(URL) && localService.portOf(URL) >= 1024;
+const SELF_SERVICE = !!BUNDLE && (MAC || LINUX) && !MESH && thisMachine.isLoopbackUrl(URL) && localService.portOf(URL) >= 1024;
 // The saved servers (servers.cjs, File › Server): "This computer" is one of them wherever the app carries its own
 // service (Mac, Linux), so one can always go back to it. The first start with the list brings the server of before
 // into it (server.migrate), so nobody loses theirs.

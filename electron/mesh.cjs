@@ -16,7 +16,7 @@ const net = require('node:net');
 const os = require('node:os');
 const path = require('node:path');
 const { canonicalLink } = require('./deeplink.cjs');
-const { isThisMachine } = require('./thismachine.cjs');
+const { isLoopbackName } = require('./thismachine.cjs');
 
 /** The header (and cookie) that carries the per-start secret (meshclient.SecretName). */
 const HEADER = 'X-Taskdesk-Net';
@@ -60,7 +60,7 @@ function parseJoin(text) {
     c = null;
   }
   // http only for a control on this computer (tests); a real server's network always has https.
-  const loop = c && c.protocol === 'http:' && isThisMachine(c.hostname);
+  const loop = c && c.protocol === 'http:' && isLoopbackName(c.hostname);
   if (!c || !(c.protocol === 'https:' || loop) || c.username || c.password || c.pathname !== '/' || c.search || c.hash) {
     throw new Error('The invite link has no valid server address. Copy it again from Settings › Environments › Add › Add computer.');
   }

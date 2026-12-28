@@ -33,7 +33,7 @@ const { t: L } = require('./i18n.cjs');
 const { DEVICE_CAPS } = require('./devicekey.cjs');
 const { createAgentsCheck } = require('./agentsready.cjs');
 const { findChrome } = require('./platform.cjs');
-const { isThisMachine } = require('./thismachine.cjs');
+const { isLoopbackName } = require('./thismachine.cjs');
 
 const OUTPUT_MAX = 20_000;
 const FILE_MAX = 200_000;
@@ -965,7 +965,7 @@ function shouldRun({ platform = process.platform, url, env = process.env, mesh =
   if (env.TASKDESK_COMPUTER_CHANNEL === 'on') return true;
   if (env.TASKDESK_SMOKE === '1') return false;
   try {
-    return !isThisMachine(new URL(url).hostname);
+    return !isLoopbackName(new URL(url).hostname);
   } catch {
     return false;
   }

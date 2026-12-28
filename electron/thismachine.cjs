@@ -26,13 +26,14 @@ function isLoopbackName(host) {
   return h === 'localhost' || h === '127.0.0.1' || h === '::1';
 }
 
-/** Whether a URL's host is this machine (the app's own service); false for no URL. */
-function isThisMachineUrl(url) {
+/** Whether a URL is the app's own service on this machine: its host exactly localhost, 127.0.0.1 or [::1]
+ *  (isLoopbackName; the app trusts it with keys, a join handover and the computer-use consent); false for no URL. */
+function isLoopbackUrl(url) {
   try {
-    return isThisMachine(new URL(url).hostname);
+    return isLoopbackName(new URL(url).hostname);
   } catch {
     return false;
   }
 }
 
-module.exports = { isLoopbackName, isThisMachine, isThisMachineUrl };
+module.exports = { isLoopbackName, isLoopbackUrl, isThisMachine };

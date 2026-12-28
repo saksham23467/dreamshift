@@ -307,7 +307,7 @@ export function setSelfNode(fn: (() => Promise<string | null>) | null) {
 }
 /** The connection comes from this machine: one of its own addresses, or its own network node. */
 async function isSelf(ip: string, nodeId: string): Promise<boolean> {
-  if (ownAddresses().has(ip.toLowerCase().replace(/^::ffff:(?=\d+\.)/, ''))) return true;
+  if (ownAddresses(true).has(ip.toLowerCase().replace(/^::ffff:(?=\d+\.)/, ''))) return true;
   const self = await selfId();
   return !!self && self === nodeId;
 }

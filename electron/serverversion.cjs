@@ -6,7 +6,7 @@
 
 const fs = require('node:fs');
 const { t: L } = require('./i18n.cjs');
-const { isThisMachineUrl } = require('./thismachine.cjs');
+const { isLoopbackUrl } = require('./thismachine.cjs');
 
 const UPDATE_COMMAND = 'sudo /opt/taskdesk-deploy/scripts/update-server.sh';
 const DAY = 86_400_000;
@@ -18,7 +18,7 @@ const DAY = 86_400_000;
 function oldServiceNotice(url, status, body) {
   const old = status === 404 || (status === 200 && !(body && typeof body === 'object' && (body.mode === 'server' || body.mode === 'mac')));
   if (!old) return null;
-  if (isThisMachineUrl(url)) {
+  if (isLoopbackUrl(url)) {
     return {
       message: L('The Dreamshift service on this computer runs an older version than this app.'),
       detail: L('Its automatic update did not run. Dreamshift › Update Now (⇧U) fetches the newest version.'),

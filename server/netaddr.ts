@@ -37,9 +37,11 @@ const noFetch = addressCheck(['machine', 'network', 'special', 'nofetch']);
 
 let own = { at: 0, set: new Set<string>() };
 /** This machine's own addresses (also public ones: a connection to them stays on this machine, past the firewall),
- *  lower case, without a zone or an IPv4-mapped prefix; read again after a minute. */
-export function ownAddresses(): Set<string> {
-  if (Date.now() - own.at > 60_000) {
+ *  lower case, without a zone or an IPv4-mapped prefix; read again after a minute. `fresh` reads them now: for the
+ *  checks that trust a caller as this machine (identity.ts, macchannel.ts), where an address the machine gave up a
+ *  moment ago may already be another one's. The minute is fine for refusing fetches (blockedAddress). */
+export function ownAddresses(fresh = false): Set<string> {
+  if (fresh || Date.now() - own.at > 60_000) {
     const set = new Set<string>();
     for (const list of Object.values(os.networkInterfaces())) for (const i of list ?? []) set.add(i.address.toLowerCase().replace(/%.*$/, '').replace(/^::ffff:(?=\d+\.)/, ''));
     own = { at: Date.now(), set };
