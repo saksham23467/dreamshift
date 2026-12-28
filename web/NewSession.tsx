@@ -1,6 +1,6 @@
 import { Camera } from "./Camera.tsx";
 // Start a task like a new session in Claude Code desktop: a big composer in the middle, folder and model in its bar.
-import { type Draft, type startFiles, openDraft, read, saveDraft, shownError, write } from './newdraft.ts';
+import { type Draft, type startFiles, draftPlace, openDraft, read, saveDraft, shownError, write } from './newdraft.ts';
 import { modKey } from './keys.ts';
 import { keptKey, RefChips, useAttachments } from './Attach.tsx';
 import { dropRef, goneRefs, plainRefs, promptFirstLine } from './imagerefs.ts';
@@ -237,8 +237,7 @@ export function NewSession({ onCancel, onStart, waiting, voiceOutbox = [], disca
   // A draft's chosen place takes precedence while the list loads. Without a pick, use the last task's place if it still exists.
   const [place, setPlace] = useState(draft.place);
   const [lastPlace] = useState(() => read('last-place'));
-  const availablePlace = places?.find((p) => p.id === (place ?? lastPlace));
-  const placeId = availablePlace?.id ?? (places?.length ? undefined : place) ?? places?.find((p) => p.default)?.id ?? 'mac';
+  const placeId = draftPlace(place, lastPlace, places);
   // From the caps App already loaded (no pop-in when the screen opens); /api/setup below confirms it.
   const [canIncognito, setCanIncognito] = useState(() => getCaps().incognito);
   const [incognitoOn, setIncognitoOn] = useState(false);
@@ -833,7 +832,7 @@ export function NewSession({ onCancel, onStart, waiting, voiceOutbox = [], disca
                         models={models}
                         providers={providers}
                         incognito={incognito}
-                        place={place ?? undefined}
+                        place={placeId}
                         current={shownModel ?? AUTO_PICK}
                         auto
                         docked

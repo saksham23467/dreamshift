@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { interruptedStart, notStarted, startDraft, openDraft, readWaiting, rescueStart, startFiles, saveDraft, saveWaiting, shownError } from './newdraft.ts';
+import { draftPlace, interruptedStart, notStarted, startDraft, openDraft, readWaiting, rescueStart, startFiles, saveDraft, saveWaiting, shownError } from './newdraft.ts';
 import { onViewOnly, setViewOnly, VIEW_ONLY } from './api.ts';
 
 test('a failed start waits across a reopen and further edits to another draft', () => {
@@ -130,4 +130,13 @@ test('startDraft: a start back under New task keeps only what came with it', () 
   const doc = { path: 'a.pdf', image: false };
   assert.deepEqual(startDraft('Check the totals', { project: 'Reports', repeat: undefined }, { folder: '~/work', files: [doc], error: 'Offline', id: 'abcd1234' }), { text: 'Check the totals', project: 'Reports', folder: '~/work', files: [doc], error: 'Offline', id: 'abcd1234' });
   assert.deepEqual(JSON.parse(JSON.stringify(startDraft('Run tests', {}, { files: [] }))), { text: 'Run tests', project: null });
+});
+
+test("a draft's place while it exists, the last task's without one, else the default", () => {
+  const places = [{ id: 'mac' }, { id: 'office', default: true }, { id: 'build-box' }];
+  assert.equal(draftPlace('build-box', 'mac', places), 'build-box');
+  assert.equal(draftPlace(undefined, 'mac', places), 'mac');
+  assert.equal(draftPlace('gone', 'mac', places), 'office');
+  assert.equal(draftPlace('build-box', null, undefined), 'build-box');
+  assert.equal(draftPlace(undefined, null, []), 'mac');
 });

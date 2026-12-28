@@ -80,6 +80,13 @@ export const saveDraft = (text = '', project: string | null = null, folder?: str
 };
 
 // Choose once, on opening. A late failure never changes the text, selection or project under the cursor.
+/** Where a New chat runs: the draft's place (else the last task's) while it still exists; while the list loads, the
+ *  draft's own; else the default place (iPhone NewTaskView, Android NewTaskScreen do the same). */
+export function draftPlace(picked: string | null | undefined, last: string | null, places: { id: string; default?: boolean }[] | null | undefined): string {
+  const found = places?.find((p) => p.id === (picked ?? last));
+  return found?.id ?? (places?.length ? undefined : picked) ?? places?.find((p) => p.default)?.id ?? 'mac';
+}
+
 export function openDraft(waiting: Draft[], project: string | null = null): Draft {
   const text = read('new-draft');
   if (text) {

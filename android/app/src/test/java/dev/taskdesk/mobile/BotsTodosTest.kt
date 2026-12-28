@@ -91,9 +91,9 @@ class BotsTodosTest {
     @Test fun cancelledNewTaskPutsTheDraftBack() {
         val took = Store.Shared("Check the totals", emptyList(), "Offline", "reports")
         assertEquals(took, NewTaskRules.back(took, "Check the totals\n", emptyList(), null, null))
-        assertEquals(Store.Shared("Check the totals twice", emptyList(), "Offline", "reports", "/srv/reports", "devbox"),
-            NewTaskRules.back(took, "Check the totals twice", emptyList(), "/srv/reports", "devbox"))
-        assertNull(NewTaskRules.back(took, "  ", emptyList(), "/srv/reports", "devbox"))
+        assertEquals(Store.Shared("Check the totals twice", emptyList(), "Offline", "reports", "/srv/reports", "office"),
+            NewTaskRules.back(took, "Check the totals twice", emptyList(), "/srv/reports", "office"))
+        assertNull(NewTaskRules.back(took, "  ", emptyList(), "/srv/reports", "office"))
     }
 
     /** #1106: the chat of a new task reads before its create reached the server; that 404 is no error line. */

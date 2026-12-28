@@ -378,8 +378,9 @@ struct NewTaskView: View {
                     folders = try await api.folders()
                 } catch { self.error = error.localizedDescription }
                 await store.loadPlaces()
-                // A draft's place while it still exists (web NewSession); else the default place.
-                if place.isEmpty || !store.places.contains(where: { $0.id == place }) { place = store.places.first { $0.default }?.id ?? store.places.first?.id ?? "" }
+                // A draft's place while it still exists (web NewSession); else the default place. An empty list (places
+                // did not load) keeps the draft's place, as on the web and Android.
+                if place.isEmpty || (!store.places.isEmpty && !store.places.contains(where: { $0.id == place })) { place = store.places.first { $0.default }?.id ?? store.places.first?.id ?? "" }
             }
         }
     }
