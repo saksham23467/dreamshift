@@ -310,6 +310,4 @@ export const folderName = (p: string) => p.split('/').filter(Boolean).slice(-1)[
 // The home folder as ~ on a Mac and on a Linux server alike (/Users/<name>, /home/<name>, /root): one rule with the steps.
 export { tildify } from './toolitem.ts';
 
-/** Token counts (the panel's Context row, a compaction row): 412k, 1.0M. */
-export { tokens as kTok } from './stepnote.ts';
 

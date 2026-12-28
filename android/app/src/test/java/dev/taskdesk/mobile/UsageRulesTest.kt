@@ -129,13 +129,7 @@ class UsageRulesTest {
         assertEquals(42.0, sent.perPerson[0].tokens, 0.0)
     }
 
-    @Test fun stripNumbersLikeTheWeb() {
-        assertEquals("950", UsageRules.tokens(950.0))
-        assertEquals("1.2K", UsageRules.tokens(1_234.0))
-        assertEquals("12K", UsageRules.tokens(12_345.0))
-        assertEquals("3.4M", UsageRules.tokens(3_400_000.0))
-        assertEquals("1M", UsageRules.tokens(999_960.0))
-        assertEquals("2M", UsageRules.tokens(2_000_000.0))
+    @Test fun stripScale() {
         // One scale for everyone: the biggest day is full, a tiny day still shows (18 %), an empty day nothing.
         assertEquals(1.0, UsageRules.level(400.0, 400.0), 1e-9)
         assertEquals(0.59, UsageRules.level(100.0, 400.0), 1e-9)

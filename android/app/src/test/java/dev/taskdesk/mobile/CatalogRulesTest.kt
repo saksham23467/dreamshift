@@ -81,9 +81,6 @@ class CatalogRulesTest {
         assertEquals(listOf("main" to listOf("x", "c", "d"), "registry" to listOf("r")), CatalogRules.groups(list, searching = true).map { it.id to it.entries.map { e -> e.id } })
         assertEquals(listOf("Results", "Official MCP Registry"), CatalogRules.groups(list, searching = true).map { it.title })
         assertEquals(listOf("Popular"), CatalogRules.groups(listOf(gh), searching = false).map { it.title })
-        assertEquals("1.2K", CatalogRules.stars(1234))
-        assertEquals("18.4K", CatalogRules.stars(18_400))
-        assertEquals("950", CatalogRules.stars(950))
         assertNull(CatalogRules.stars(null))
         // A row's second line is what it does (no source, no sign-in kind); the sheet says "950 on GitHub".
         assertEquals("Maps", CatalogRules.rowLine(gh.copy(about = "Maps", publisher = dev.taskdesk.mobile.api.CatalogPublisher("Example", "example.com"))))

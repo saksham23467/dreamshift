@@ -5,7 +5,9 @@
 //
 // - orchestrator: `labelKey` by its action, `act: 'orchestrator'` (it joins the step group), icon `orchestrator`.
 // - command: `labelKey` "You ran: {command}" / "On the computer: {command}" (+ who approved it), icon `terminal`.
-// - compact: `labelKey` "Compacted" / "Auto-compacted", the sizes as `sizeKey` + `sizeVars` (k or M tokens).
+// - compact: `labelKey` "Compacted" / "Auto-compacted", the sizes as `sizeKey` + `sizeVars` (shortCount: 300, 12k, 1.3M).
+
+import { shortCount } from '../../kit/lib/count.mjs';
 
 export type StepNoteIcon = 'orchestrator' | 'terminal' | 'compact';
 export type StepNote = { labelKey: string; labelVars?: Record<string, string>; icon: StepNoteIcon; act?: 'orchestrator'; sizeKey?: string; sizeVars?: Record<string, string> };
@@ -31,8 +33,6 @@ export const STEP_NOTE_KEYS = [...new Set(Object.values(ORCH_KEYS)), ...Object.v
 /** The command's text on the line: its label, else the first line of the command, at most this long. */
 export const CMD_MAX = 120;
 
-/** A token count as the chat shows it: "12k", "1.2M" (web/md.tsx kTok). */
-export const tokens = (x: number) => (x >= 999_500 ? `${(x / 1_000_000).toFixed(1)}M` : `${Math.round(x / 1000)}k`);
 
 /** Cut a text to `max` UTF-16 units without splitting a surrogate pair, with "…" when cut. */
 function cut(s: string, max: number): string {
@@ -61,8 +61,8 @@ export function stepNote(ev: In): StepNote | undefined {
     const name = ev.trigger === 'manual' ? COMPACT_KEYS.manual : COMPACT_KEYS.auto;
     if (before === undefined) return { labelKey: name, icon: 'compact' };
     return after === undefined
-      ? { labelKey: name, icon: 'compact', sizeKey: COMPACT_KEYS.one, sizeVars: { n: tokens(before) } }
-      : { labelKey: name, icon: 'compact', sizeKey: COMPACT_KEYS.two, sizeVars: { before: tokens(before), after: tokens(after) } };
+      ? { labelKey: name, icon: 'compact', sizeKey: COMPACT_KEYS.one, sizeVars: { n: shortCount(before) } }
+      : { labelKey: name, icon: 'compact', sizeKey: COMPACT_KEYS.two, sizeVars: { before: shortCount(before), after: shortCount(after) } };
   }
   return undefined;
 }

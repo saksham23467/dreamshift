@@ -3061,7 +3061,7 @@ struct CompactRow: View {
 
     private func size(_ n: Int?) -> String {
         guard let n else { return "?" }
-        return n >= 1_000_000 ? String(format: "%.1fM", Double(n) / 1_000_000) : "\(Int((Double(n) / 1000).rounded()))k"
+        return ShortCount.text(Double(n), sep: ".")
     }
 
     private var line: some View {

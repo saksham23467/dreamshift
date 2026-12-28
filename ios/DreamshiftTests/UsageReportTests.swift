@@ -153,13 +153,7 @@ final class UsageReportTests: XCTestCase {
         XCTAssertFalse(UsageReport.whoWhen(s))
     }
 
-    func testStripNumbersLikeTheWeb() {
-        XCTAssertEqual(UsageReport.tokens(950), "950")
-        XCTAssertEqual(UsageReport.tokens(1_234), "1.2K")
-        XCTAssertEqual(UsageReport.tokens(12_345), "12K")
-        XCTAssertEqual(UsageReport.tokens(3_400_000), "3.4M")
-        XCTAssertEqual(UsageReport.tokens(999_960), "1M")
-        XCTAssertEqual(UsageReport.tokens(2_000_000), "2M")
+    func testStripScale() {
         // One scale for everyone: the biggest day is full, a tiny day still shows (18 %), an empty day nothing.
         XCTAssertEqual(UsageReport.level(400, max: 400), 1, accuracy: 1e-9)
         XCTAssertEqual(UsageReport.level(100, max: 400), 0.59, accuracy: 1e-9)

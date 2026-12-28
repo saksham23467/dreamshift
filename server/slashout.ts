@@ -2,7 +2,7 @@
 // /usage (and /cost, /stats), /todos and /agents print their result into the chat, like Claude Code prints it under
 // the prompt. The text is plain monospace lines (a `slash` chat event, drawn as a block). Pure, tested in
 // slashout.test.ts; routes/tasks.ts gathers the data.
-import { tokens } from '../shared/items/stepnote.ts';
+import { shortCount as tokens } from '../kit/lib/count.mjs';
 
 export type SlashOutName = 'context' | 'status' | 'usage' | 'todos' | 'agents';
 
